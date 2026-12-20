@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${owner ? 'Rent | StayPG' : 'My Rent | StayPG'}"></title>
+<link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+</head><body><main class="container py-4">
+<h1 th:text="${owner ? 'Rent' : 'My Rent'}"></h1>
+<p>Each stay owes the full agreed monthly rent for every calendar month it occupies, even for a partial month. The refundable deposit is separate.</p>
+<form method="get"><label>Month <input type="month" required name="month" th:value="${month}"></label> <button>Show month</button></form>
+<p th:if="${rows.empty}">No stays for this month.</p>
+<article class="card p-3 my-2" th:each="row : ${rows}" th:with="b=${row.stay}">
+<h2 th:text="|${b.applicant} / ${b.bed.room.pg.label} / ${b.bed.room.label} / ${b.bed.label}|"></h2>
+<p th:text="|Monthly rent &#8377;${row.amount()}|"></p>
+<strong th:text="${row.receivedAt == null ? 'Due' : 'Paid'}"></strong>
+<p th:if="${row.receivedAt != null}" th:text="|Received ${#temporals.format(row.receivedAt, 'yyyy-MM-dd HH:mm:ss')}|"></p>
+<form th:if="${owner and row.receivedAt == null}" method="post" th:action="@{/owner/rent/{id}(id=${b.id})}">
+<input type="hidden" name="month" th:value="${month}"><button class="btn btn-primary">Mark rent as received</button></form>
+</article><a th:href="@{/}">Home</a></main></body></html>

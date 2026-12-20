@@ -21,6 +21,29 @@ class BookingJourneyTest {
     @Autowired BedRepository beds;
     @Autowired BookingRepository bookings;
 
+    @Autowired RentService rent;
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void monthlyRentUsesActualOccupancyAndAgreedPrice() {
+        var bed = beds.findByRoomPgOwnerOrderByRoomPgLabelAscRoomLabelAscLabelAsc("owner").getFirst();
+        var january = java.time.YearMonth.of(2024, 1);
+        var stay = new Booking(bed, "rent-test", january.atEndOfMonth());
+        stay.checkedInAt = january.atEndOfMonth().atTime(23, 59);
+        stay.checkedOutAt = january.plusMonths(2).atDay(1).atStartOfDay();
+        stay.state = Booking.State.Approved;
+        stay.rent = 7450;
+        bookings.saveAndFlush(stay);
+        rent.receive("owner", stay.id, january);
+        var paid = rent.rows("rent-test", january, false).getFirst();
+        assertEquals(7450, paid.amount());
+        org.junit.jupiter.api.Assertions.assertNotNull(paid.receivedAt());
+        var due = rent.rows("rent-test", january.plusMonths(1), false).getFirst();
+        assertEquals(7450, due.amount());
+        org.junit.jupiter.api.Assertions.assertNull(due.receivedAt());
+        org.junit.jupiter.api.Assertions.assertTrue(rent.rows("rent-test", january.plusMonths(2), false).isEmpty());
+    }
+
     @Test
     @org.springframework.transaction.annotation.Transactional
     void myBookingsRendersRecordedStayTimesUnderTheirLabels() throws Exception {

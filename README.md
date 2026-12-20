@@ -46,3 +46,7 @@ The nullable checked_in_at column records arrival on the approved booking itself
 4. Sign in as resident2 and search Indiranagar for beds up to INR 8000. Request 101-C again and use the owner account to approve and check in the new resident.
 
 Checkout adds a nullable checked_out_at timestamp to the existing booking. Previously checked-in bookings remain active until confirmed checkout.
+
+## Monthly rent demo
+
+Check in a resident, then open Rent from the owner bed board. Select the occupied month and mark rent as received. Garden PG charges the agreed INR 8000 for a full or partial month; the INR 5000 deposit is separate. Sign in as that resident and open My Rent to see Paid and the received date. After checkout or bed reuse, select the same month to see the original stay and payment.

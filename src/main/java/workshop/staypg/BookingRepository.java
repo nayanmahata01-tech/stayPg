@@ -4,6 +4,10 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 interface BookingRepository extends JpaRepository<Booking, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select b from Booking b where b.id = :id and b.bed.room.pg.owner = :owner")
+    java.util.Optional<Booking> lockOwnedBooking(long id, String owner);
+
     List<Booking> findByBedRoomPgOwnerAndStateAndCheckedInAtIsNullOrderByMoveIn(String owner, Booking.State state);
     List<Booking> findByBedRoomPgOwnerAndCheckedInAtIsNotNullAndCheckedOutAtIsNullOrderByBedRoomPgLabelAscBedRoomLabelAscBedLabelAsc(String owner);
     boolean existsByBedAndCheckedInAtIsNotNullAndCheckedOutAtIsNull(Bed bed);
