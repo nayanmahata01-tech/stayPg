@@ -9,7 +9,25 @@ import org.springframework.web.bind.annotation.*;
 class BoardController {
     private final BoardService service;
 
-    BoardController(BoardService service) { this.service = service; }
+    private final BookingRepository bookings;
+
+    BoardController(BoardService service, BookingRepository bookings) {
+        this.service = service;
+        this.bookings = bookings;
+    }
+
+    @GetMapping("/owner/residents")
+    String residents(Principal principal, Model model) {
+        var groups = new java.util.LinkedHashMap<String, java.util.Map<String, java.util.List<Booking>>>();
+        var residents = bookings.findByBedRoomPgOwnerAndCheckedInAtIsNotNullOrderByBedRoomPgLabelAscBedRoomLabelAscBedLabelAsc(principal.getName());
+        for (var booking : residents) {
+            var room = booking.bed.room;
+            groups.computeIfAbsent(room.pg.label, pg -> new java.util.LinkedHashMap<>())
+                    .computeIfAbsent(room.label, label -> new java.util.ArrayList<>()).add(booking);
+        }
+        model.addAttribute("groups", groups);
+        return "residents";
+    }
 
     @GetMapping("/")
     String home(jakarta.servlet.http.HttpServletRequest request) {
@@ -19,6 +37,8 @@ class BoardController {
     @GetMapping("/owner/beds")
     String board(Principal principal, Model model) {
         model.addAttribute("groups", service.board(principal.getName()));
+        model.addAttribute("arrivals", bookings.findByBedRoomPgOwnerAndStateAndCheckedInAtIsNullOrderByMoveIn(
+                principal.getName(), Booking.State.Approved));
         model.addAttribute("statuses", Status.values());
         return "board";
     }

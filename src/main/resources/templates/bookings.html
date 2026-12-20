@@ -7,7 +7,7 @@
 <p th:if="${requests.empty}">No requests.</p>
 <article class="card p-3 mb-2" th:each="r : ${requests}">
 <h3 th:text="|${r.bed.room.pg.label} / ${r.bed.room.label} / ${r.bed.label}|"></h3>
-<p th:text="|${r.applicant} &middot; ${r.moveIn} &middot; ${r.state}|"></p>
+<p th:text="|${r.applicant} &middot; ${r.moveIn} &middot; ${r.statusLabel}|"></p>
 <p th:text="|Agreed monthly rent &#8377;${r.rent}, refundable deposit &#8377;${r.deposit}|"></p>
 <p th:if="${r.reason}" th:text="${r.reason}"></p>
 <form th:if="${owner}" method="post" th:action="@{/owner/beds/{bed}/bookings/{id}(bed=${r.bed.id},id=${r.id})}">

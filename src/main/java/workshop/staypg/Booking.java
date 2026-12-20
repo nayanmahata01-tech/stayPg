@@ -14,6 +14,9 @@ public class Booking {
     int deposit;
     @Enumerated(EnumType.STRING) State state;
     String reason;
+    java.time.LocalDateTime checkedInAt;
+    public java.time.LocalDateTime getCheckedInAt() { return checkedInAt; }
+    public String getStatusLabel() { return checkedInAt == null ? state.name() : "Checked in"; }
 
     protected Booking() {}
     Booking(Bed bed, String applicant, LocalDate moveIn) {

@@ -4,6 +4,12 @@
 <title>Owner bed board | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
 </head><body><main class="container py-4"><h1>Owner bed board</h1>
 <a th:href="@{/owner/bookings}">Pending requests</a>
+<a th:href="@{/owner/residents}">Residents</a>
+<h2>Awaiting arrival</h2>
+<p th:if="${arrivals.empty}">No arrivals pending.</p>
+<form class="mb-2" th:each="r : ${arrivals}" method="post" th:action="@{/owner/beds/{bed}/bookings/{id}/check-in(bed=${r.bed.id},id=${r.id})}">
+<span th:text="|${r.applicant} / ${r.bed.room.pg.label} / ${r.bed.room.label} / ${r.bed.label} / ${r.moveIn}|"></span>
+<button class="btn btn-primary">Check in</button></form>
 <p th:if="${groups.isEmpty()}">You have no PGs yet.</p>
 <section th:each="pg : ${groups}" class="my-4">
   <h2 th:text="${pg.key.label}"></h2><p th:text="${pg.key.city}"></p>

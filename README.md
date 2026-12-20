@@ -31,3 +31,9 @@ Use owner, resident and resident2 with the shared demo password Workshop123!.
 Start with 101-C Available. As resident, open Search beds and search Indiranagar with maximum monthly rent 8000. Garden PG charges INR 8000 monthly plus INR 5000 refundable deposit, or INR 13000 at move-in.
 Request 101-C for today or later. Open My Bookings to view or cancel a pending request. If you cancel, request it again before continuing.
 Sign out and repeat as resident2. As owner open Pending requests from the bed board and approve one applicant. Verify the board shows Reserved. Sign in as each resident to see Approved or Closed with the reason. Use a fresh workshop database to repeat the complete demo after approval.
+
+## Eclipse check-in demo
+
+Relaunch StayPgApplication using the same Eclipse configuration and MySQL database. As owner, open the bed board. An existing approved booking for 101-C appears under Awaiting arrival. If there is none, complete the approval demo first.
+Click Check in. Verify the arrival disappears, the bed shows Occupied, and Residents lists the username and check-in date under Garden PG and room 101. Sign in as that resident and open My Bookings to see Checked in.
+The nullable checked_in_at column records arrival on the approved booking itself. Existing approvals with an empty timestamp are awaiting arrival.

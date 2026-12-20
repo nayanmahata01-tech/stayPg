@@ -48,6 +48,8 @@ class BookingJourneyTest {
         mvc.perform(post(create).with(second).with(csrf()).param("moveIn", today)).andExpect(status().is3xxRedirection());
         var a = bookings.findByApplicantOrderByIdDesc("resident").getFirst();
         var b = bookings.findByApplicantOrderByIdDesc("resident2").getFirst();
+        String checkIn = ownerPath + a.id + "/check-in";
+        mvc.perform(post(checkIn).with(owner).with(csrf())).andExpect(status().isConflict());
         assertEquals(8000, a.rent);
         assertEquals(5000, a.deposit);
         assertEquals(Status.Available, beds.findById(bed).orElseThrow().status);
@@ -59,5 +61,18 @@ class BookingJourneyTest {
         mvc.perform(post("/owner/beds/"+bed).with(owner).with(csrf()).param("status","Available")).andExpect(status().isConflict());
         assertEquals(Booking.State.Approved, bookings.findById(a.id).orElseThrow().state);
         assertEquals(Status.Reserved, beds.findById(bed).orElseThrow().status);
+        mvc.perform(get("/owner/beds").with(owner)).andExpect(content().string(containsString(checkIn)));
+        mvc.perform(post(checkIn).with(foreign).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post(checkIn).with(owner).with(csrf())).andExpect(redirectedUrl("/owner/beds"));
+        var arrival = bookings.findById(a.id).orElseThrow().checkedInAt;
+        org.junit.jupiter.api.Assertions.assertNotNull(arrival);
+        mvc.perform(post(checkIn).with(owner).with(csrf())).andExpect(redirectedUrl("/owner/beds"));
+        assertEquals(arrival, bookings.findById(a.id).orElseThrow().checkedInAt);
+        assertEquals(Status.Occupied, beds.findById(bed).orElseThrow().status);
+        mvc.perform(post("/owner/beds/"+bed).with(owner).with(csrf()).param("status","Available")).andExpect(status().isConflict());
+        mvc.perform(get("/owner/residents").with(owner)).andExpect(content().string(containsString("Bed 101-C")));
+        mvc.perform(get("/owner/residents").with(foreign)).andExpect(content().string(not(containsString("101-C"))));
+        mvc.perform(get("/resident/bookings").with(first)).andExpect(content().string(containsString("Checked in")));
+        mvc.perform(get("/resident/search").with(first)).andExpect(content().string(not(containsString("101-C"))));
     }
 }

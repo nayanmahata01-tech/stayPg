@@ -34,6 +34,8 @@ public class BoardService {
     public void changeStatus(String owner, long id, Status status) {
         Bed bed = beds.lockBed(id).filter(b -> b.room.pg.owner.equals(owner))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (bookings.existsByBedAndCheckedInAtIsNotNull(bed))
+            throw new BookingConflict("This bed has a checked-in resident.");
         if (status != Status.Reserved && bookings.existsByBedAndState(bed, Booking.State.Approved))
             throw new BookingConflict("An approved booking reserves this bed.");
         bed.status = status;

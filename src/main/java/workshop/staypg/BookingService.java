@@ -58,6 +58,17 @@ class BookingService {
         booking.state = Cancelled;
     }
 
+    void checkIn(long bedId, long id, String owner) {
+        Bed bed = lock(bedId);
+        if (!bed.room.pg.owner.equals(owner)) throw missing();
+        Booking booking = matching(bed, id);
+        if (booking.checkedInAt != null) return;
+        if (booking.state != Approved || bed.status != Status.Reserved)
+            throw new BookingConflict("Check-in requires an approved booking holding a reserved bed.");
+        booking.checkedInAt = java.time.LocalDateTime.now();
+        bed.status = Status.Occupied;
+    }
+
     void decide(long bedId, long id, String owner, boolean approve) {
         Bed bed = lock(bedId);
         if (!bed.room.pg.owner.equals(owner)) throw missing();

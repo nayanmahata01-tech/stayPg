@@ -70,5 +70,11 @@ class BookingController {
         service.decide(bed, id, principal.getName(), decision == Decision.Approve);
         return "redirect:/owner/bookings";
     }
+    @PostMapping("/owner/beds/{bed}/bookings/{id}/check-in")
+    String checkIn(@PathVariable long bed, @PathVariable long id, Principal principal) {
+        service.checkIn(bed, id, principal.getName());
+        return "redirect:/owner/beds";
+    }
+
     enum Decision { Approve, Decline }
 }
