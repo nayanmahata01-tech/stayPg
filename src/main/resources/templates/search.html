@@ -11,7 +11,7 @@
 <p th:if="${beds.empty}">No matching beds.</p>
 <article class="card p-3 mb-2" th:each="b : ${beds}" th:with="pg=${b.room.pg}">
 <h2 th:text="|${pg.label} / ${b.room.label} / ${b.label}|"></h2>
-<p th:text="|${pg.locality}, ${pg.city}|"></p>
+<p th:text="${pg.city == null ? pg.locality : pg.locality + ', ' + pg.city}"></p>
 <p th:text="|Monthly rent &#8377;${pg.rent} + refundable deposit &#8377;${pg.deposit} = &#8377;${pg.total} due at move-in|"></p>
 <form method="post" th:action="@{/resident/beds/{bed}/request(bed=${b.id})}">
 <label>Move-in date <input required type="date" name="moveIn" th:min="${today}" th:value="${today}"></label>

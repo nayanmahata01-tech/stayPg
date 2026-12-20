@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property listing | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head>
+<body><main class="container py-4"><h1 th:text="${property == null ? 'Add PG' : 'Add room to ' + property.label}"></h1>
+<form method="post" th:object="${form}" th:action="${property == null} ? @{/owner/properties} : @{/owner/properties/{id}/rooms(id=${property.id})}">
+<div class="mb-3" th:if="${property == null}">
+<label for="name">PG name</label><input class="form-control" th:field="*{name}"  required>
+<span class="text-danger" th:errors="*{name}"></span></div>
+<div class="mb-3" th:if="${property == null}">
+<label for="locality">Locality</label><input class="form-control" th:field="*{locality}"  required>
+<span class="text-danger" th:errors="*{locality}"></span></div>
+<div class="mb-3">
+<label for="roomNumber">Room number</label><input class="form-control" th:field="*{roomNumber}"  required>
+<span class="text-danger" th:errors="*{roomNumber}"></span></div>
+<div class="mb-3">
+<label for="capacity">Sharing capacity</label><input class="form-control" th:field="*{capacity}" type="number" min="1" required>
+<span class="text-danger" th:errors="*{capacity}"></span></div>
+<div class="mb-3" th:if="${property == null}">
+<label for="rent">Monthly rent per bed (&#8377;)</label><input class="form-control" th:field="*{rent}" type="number" min="1" required>
+<span class="text-danger" th:errors="*{rent}"></span></div>
+<div class="mb-3" th:if="${property == null}">
+<label for="deposit">Refundable deposit per bed (&#8377;)</label><input class="form-control" th:field="*{deposit}" type="number" min="0" required>
+<span class="text-danger" th:errors="*{deposit}"></span></div>
+<button class="btn btn-primary">Save</button> <a th:href="@{/owner/properties}">Cancel</a></form></main></body></html>

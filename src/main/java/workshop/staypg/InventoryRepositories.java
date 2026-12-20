@@ -6,9 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface PgRepository extends JpaRepository<Pg, Long> {
     List<Pg> findByOwnerOrderByLabel(String owner);
+    Optional<Pg> findByIdAndOwner(long id, String owner);
     Optional<Pg> findByOwnerAndLabel(String owner, String label);
 }
-interface RoomRepository extends JpaRepository<Room, Long> {}
+interface RoomRepository extends JpaRepository<Room, Long> {
+    boolean existsByPgAndLabelStartingWithIgnoreCase(Pg pg, String prefix);
+}
 interface BedRepository extends JpaRepository<Bed, Long> {
     List<Bed> findByRoomPgOwnerOrderByRoomPgLabelAscRoomLabelAscLabelAsc(String owner);
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

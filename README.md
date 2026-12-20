@@ -50,3 +50,8 @@ Checkout adds a nullable checked_out_at timestamp to the existing booking. Previ
 ## Monthly rent demo
 
 Check in a resident, then open Rent from the owner bed board. Select the occupied month and mark rent as received. Garden PG charges the agreed INR 8000 for a full or partial month; the INR 5000 deposit is separate. Sign in as that resident and open My Rent to see Paid and the received date. After checkout or bed reuse, select the same month to see the original stay and payment.
+
+## Owner listing demo in Eclipse
+
+Launch the same application configuration. Sign in as owner and select My Properties > Add PG. Enter Sunrise PG, BTM Layout, room 201, sharing capacity 2, monthly rent 7500 and refundable deposit 4000. Save and select View bed board to see 201-A and 201-B available. Use Add room on the property card to create another room at the same prices.
+Sign in as resident, search BTM Layout with a maximum rent of 7500, and request 201-A. Verify the INR 11500 move-in total. As owner approve the request; 201-B should still be Available. Continue with the check-in, rent and checkout demos above.
