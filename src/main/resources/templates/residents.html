@@ -7,5 +7,9 @@
 <p th:if="${groups.empty}">No checked-in residents.</p>
 <section th:each="pg : ${groups}"><h2 th:text="${pg.key}"></h2>
 <section th:each="room : ${pg.value}"><h3 th:text="${room.key}"></h3>
-<ul><li th:each="r : ${room.value}" th:text="|${r.applicant} / Bed ${r.bed.label} / Checked in ${r.checkedInAt.toLocalDate()}|"></li></ul>
+<ul><li th:each="r : ${room.value}"><span th:text="|${r.applicant} / Bed ${r.bed.label} / Checked in ${r.checkedInAt.toLocalDate()}|"></span>
+<details><summary>Check out</summary>
+<form method="post" th:action="@{/owner/beds/{bed}/bookings/{id}/check-out(bed=${r.bed.id},id=${r.id})}">
+<p th:text="|Check out ${r.applicant} from ${pg.key}, room ${room.key}, bed ${r.bed.label}?|"></p>
+<button class="btn btn-primary">Confirm checkout</button></form></details></li></ul>
 </section></section></main></body></html>

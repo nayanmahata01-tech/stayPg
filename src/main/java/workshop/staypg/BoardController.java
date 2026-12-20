@@ -19,7 +19,7 @@ class BoardController {
     @GetMapping("/owner/residents")
     String residents(Principal principal, Model model) {
         var groups = new java.util.LinkedHashMap<String, java.util.Map<String, java.util.List<Booking>>>();
-        var residents = bookings.findByBedRoomPgOwnerAndCheckedInAtIsNotNullOrderByBedRoomPgLabelAscBedRoomLabelAscBedLabelAsc(principal.getName());
+        var residents = bookings.findByBedRoomPgOwnerAndCheckedInAtIsNotNullAndCheckedOutAtIsNullOrderByBedRoomPgLabelAscBedRoomLabelAscBedLabelAsc(principal.getName());
         for (var booking : residents) {
             var room = booking.bed.room;
             groups.computeIfAbsent(room.pg.label, pg -> new java.util.LinkedHashMap<>())

@@ -22,6 +22,28 @@ class BookingJourneyTest {
     @Autowired BookingRepository bookings;
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    void myBookingsRendersRecordedStayTimesUnderTheirLabels() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        var resident = user("display-test").roles("RESIDENT");
+        var bed = beds.findByRoomPgOwnerOrderByRoomPgLabelAscRoomLabelAscLabelAsc("owner").getFirst();
+        var arrival = java.time.LocalDateTime.of(2026, 12, 20, 9, 14, 27);
+        var stay = new Booking(bed, "display-test", arrival.toLocalDate());
+        stay.state = Booking.State.Approved;
+        stay.checkedInAt = arrival;
+        bookings.saveAndFlush(stay);
+        mvc.perform(get("/resident/bookings").with(resident))
+                .andExpect(content().string(containsString("Check-in date: 2026-12-20 09:14:27")))
+                .andExpect(content().string(containsString("Checkout date: \u2014")));
+
+        stay.checkedOutAt = arrival.plusMinutes(8).plusSeconds(4);
+        bookings.flush();
+        mvc.perform(get("/resident/bookings").with(resident))
+                .andExpect(content().string(containsString("Check-in date: 2026-12-20 09:14:27")))
+                .andExpect(content().string(containsString("Checkout date: 2026-12-20 09:22:31")));
+    }
+
+    @Test
     void residentsCompeteSequentiallyForTheLastBed() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         var first = user("resident").roles("RESIDENT");
@@ -74,5 +96,29 @@ class BookingJourneyTest {
         mvc.perform(get("/owner/residents").with(foreign)).andExpect(content().string(not(containsString("101-C"))));
         mvc.perform(get("/resident/bookings").with(first)).andExpect(content().string(containsString("Checked in")));
         mvc.perform(get("/resident/search").with(first)).andExpect(content().string(not(containsString("101-C"))));
+        String checkout = ownerPath + a.id + "/check-out";
+        mvc.perform(get("/owner/residents").with(owner)).andExpect(content().string(containsString(checkout)));
+        mvc.perform(post(checkout).with(foreign).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post(checkout).with(owner).with(csrf())).andExpect(redirectedUrl("/owner/residents"));
+        var departure = bookings.findById(a.id).orElseThrow().checkedOutAt;
+        org.junit.jupiter.api.Assertions.assertNotNull(departure);
+        assertEquals(Status.Available, beds.findById(bed).orElseThrow().status);
+        mvc.perform(get("/owner/residents").with(owner)).andExpect(content().string(not(containsString("101-C"))));
+        mvc.perform(get("/resident/bookings").with(first))
+                .andExpect(content().string(containsString("Checked out")))
+                .andExpect(content().string(containsString("Check-in date: " + arrival.toLocalDate())))
+                .andExpect(content().string(containsString("Checkout date: " + departure.toLocalDate())));
+        mvc.perform(get("/resident/search").with(second)).andExpect(content().string(containsString("101-C")));
+        mvc.perform(post(create).with(second).with(csrf()).param("moveIn", today)).andExpect(status().is3xxRedirection());
+        var next = bookings.findByApplicantOrderByIdDesc("resident2").getFirst();
+        mvc.perform(post(ownerPath + next.id).with(owner).with(csrf()).param("decision", "Approve"))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(post(checkout).with(owner).with(csrf())).andExpect(redirectedUrl("/owner/residents"));
+        assertEquals(Status.Reserved, beds.findById(bed).orElseThrow().status);
+        mvc.perform(post(ownerPath + next.id + "/check-in").with(owner).with(csrf())).andExpect(redirectedUrl("/owner/beds"));
+        mvc.perform(post(checkout).with(owner).with(csrf())).andExpect(redirectedUrl("/owner/residents"));
+        assertEquals(Status.Occupied, beds.findById(bed).orElseThrow().status);
+        assertEquals(departure, bookings.findById(a.id).orElseThrow().checkedOutAt);
+        mvc.perform(get("/owner/residents").with(owner)).andExpect(content().string(containsString("resident2 / Bed 101-C")));
     }
 }

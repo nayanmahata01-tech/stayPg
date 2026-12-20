@@ -69,6 +69,17 @@ class BookingService {
         bed.status = Status.Occupied;
     }
 
+    void checkOut(long bedId, long id, String owner) {
+        Bed bed = lock(bedId);
+        if (!bed.room.pg.owner.equals(owner)) throw missing();
+        Booking stay = matching(bed, id);
+        if (stay.checkedOutAt != null) return;
+        if (stay.state != Approved || stay.checkedInAt == null || bed.status != Status.Occupied)
+            throw new BookingConflict("Checkout requires an active stay on this bed.");
+        stay.checkedOutAt = java.time.LocalDateTime.now();
+        bed.status = Status.Available;
+    }
+
     void decide(long bedId, long id, String owner, boolean approve) {
         Bed bed = lock(bedId);
         if (!bed.room.pg.owner.equals(owner)) throw missing();

@@ -16,7 +16,12 @@ public class Booking {
     String reason;
     java.time.LocalDateTime checkedInAt;
     public java.time.LocalDateTime getCheckedInAt() { return checkedInAt; }
-    public String getStatusLabel() { return checkedInAt == null ? state.name() : "Checked in"; }
+    java.time.LocalDateTime checkedOutAt;
+    public java.time.LocalDateTime getCheckedOutAt() { return checkedOutAt; }
+    public String getStatusLabel() {
+        if (checkedOutAt != null) return "Checked out";
+        return checkedInAt == null ? state.name() : "Checked in";
+    }
 
     protected Booking() {}
     Booking(Bed bed, String applicant, LocalDate moveIn) {

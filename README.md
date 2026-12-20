@@ -37,3 +37,12 @@ Sign out and repeat as resident2. As owner open Pending requests from the bed bo
 Relaunch StayPgApplication using the same Eclipse configuration and MySQL database. As owner, open the bed board. An existing approved booking for 101-C appears under Awaiting arrival. If there is none, complete the approval demo first.
 Click Check in. Verify the arrival disappears, the bed shows Occupied, and Residents lists the username and check-in date under Garden PG and room 101. Sign in as that resident and open My Bookings to see Checked in.
 The nullable checked_in_at column records arrival on the approved booking itself. Existing approvals with an empty timestamp are awaiting arrival.
+
+## Eclipse checkout demo
+
+1. Relaunch the existing StayPgApplication configuration in Eclipse with the same MySQL database. Start with a checked-in resident on 101-C (use the check-in demo if needed).
+2. Sign in as owner and open Residents. Expand Check out, verify the resident, room and bed, then select Confirm checkout. The resident disappears from Residents and the bed board shows Available.
+3. Sign in as the departing resident. My Bookings shows Checked out with both dates and the originally agreed rent and refundable deposit.
+4. Sign in as resident2 and search Indiranagar for beds up to INR 8000. Request 101-C again and use the owner account to approve and check in the new resident.
+
+Checkout adds a nullable checked_out_at timestamp to the existing booking. Previously checked-in bookings remain active until confirmed checkout.
