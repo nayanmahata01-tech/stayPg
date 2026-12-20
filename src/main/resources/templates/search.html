@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Available beds | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+</head><body><main class="container py-4"><h1>Available beds</h1>
+<a th:href="@{/resident/bookings}">My Bookings</a>
+<form method="get" class="my-3">
+<label>Locality <input name="locality" th:value="${locality}"></label>
+<label>Maximum monthly rent (INR) <input name="maxRent" type="number" min="0" th:value="${maxRent}"></label>
+<button>Search</button></form>
+<p th:if="${beds.empty}">No matching beds.</p>
+<article class="card p-3 mb-2" th:each="b : ${beds}" th:with="pg=${b.room.pg}">
+<h2 th:text="|${pg.label} / ${b.room.label} / ${b.label}|"></h2>
+<p th:text="|${pg.locality}, ${pg.city}|"></p>
+<p th:text="|Monthly rent &#8377;${pg.rent} + refundable deposit &#8377;${pg.deposit} = &#8377;${pg.total} due at move-in|"></p>
+<form method="post" th:action="@{/resident/beds/{bed}/request(bed=${b.id})}">
+<label>Move-in date <input required type="date" name="moveIn" th:min="${today}" th:value="${today}"></label>
+<button>Request bed</button></form></article>
+<p><a th:href="@{/}">Home</a></p>
+<form th:action="@{/logout}" method="post"><button class="btn btn-outline-secondary">Sign out</button></form>
+</main></body></html>

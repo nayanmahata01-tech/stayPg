@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner bed board | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+</head><body><main class="container py-4"><h1>Owner bed board</h1>
+<a th:href="@{/owner/bookings}">Pending requests</a>
+<p th:if="${groups.isEmpty()}">You have no PGs yet.</p>
+<section th:each="pg : ${groups}" class="my-4">
+  <h2 th:text="${pg.key.label}"></h2><p th:text="${pg.key.city}"></p>
+  <section th:each="room : ${pg.value}"><h3 th:text="${room.key.label}"></h3>
+    <ul class="list-group"><li th:each="bed : ${room.value}" class="list-group-item">
+      <strong th:text="${bed.label}"></strong> &mdash; <span th:text="${bed.status}"></span>
+      <form class="d-flex gap-2 mt-2" th:action="@{/owner/beds/{id}(id=${bed.id})}" method="post">
+        <select class="form-select w-auto" name="status" th:aria-label="|Status for ${bed.label}|">
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == bed.status}"></option>
+        </select><button class="btn btn-primary">Save</button>
+      </form>
+    </li></ul>
+  </section>
+</section>
+<form th:action="@{/logout}" method="post"><button class="btn btn-outline-secondary">Sign out</button></form>
+</main></body></html>

@@ -1,0 +1,16 @@
+/target/
+.classpath
+.project
+.settings/
+.metadata/
+bin/
+*.class
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+*.pem
+*.key
+*.p12
+*.jks
