@@ -1,4 +1,42 @@
-# StayPG workshop - milestone 2
+# StayPG - PG Booking and Resident Management System
+
+Nayan Mahata built StayPG for owners of paying guest accommodation and their residents. It tracks individual beds from discovery and booking through check-in, transfers, monthly rent and checkout. Owner and resident roles share one Java 21 Spring Boot MVC application with Thymeleaf, Spring Data JPA, Spring Security and MySQL.
+
+## Run the release on Windows
+
+Install a Java 21 JDK and MySQL Server 8.0 or later. To build from source, also install Maven 3.9 or later and Git. Run `java -version` and, for source builds, `mvn -version` to confirm Java 21. Choose a readable TrueType font containing the Indian rupee symbol, such as Noto Sans Regular.
+
+1. Download `staypg-0.0.1-SNAPSHOT.jar` from the [GitHub Releases page](https://github.com/nayanmahata01-tech/stayPg/releases) into a new folder.
+2. In MySQL, as a database administrator, create a separate database and user. Replace the password placeholder with a new local password before executing.
+
+```sql
+CREATE DATABASE staypg_demo CHARACTER SET utf8mb4;
+CREATE USER 'staypg_demo'@'localhost' IDENTIFIED BY '<your-local-password>';
+GRANT ALL PRIVILEGES ON staypg_demo.* TO 'staypg_demo'@'localhost';
+```
+
+3. In PowerShell, change to the JAR folder and set the environment for this process. Replace the font path if needed.
+
+```powershell
+$env:DB_URL = 'jdbc:mysql://localhost:3306/staypg_demo'
+$env:DB_USERNAME = 'staypg_demo'
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'MySQL password' -AsSecureString)).Password
+$env:STAYPG_PHOTO_DIR = Join-Path $env:LOCALAPPDATA 'StayPG\photos'
+$env:STAYPG_RECEIPT_FONT = 'C:\Windows\Fonts\NotoSans-Regular.ttf'
+Test-Path $env:STAYPG_RECEIPT_FONT
+java -jar .\staypg-0.0.1-SNAPSHOT.jar --server.port=8081
+```
+
+4. Open <http://localhost:8081>. Select **Create account**, choose Owner or Resident, then sign in. Keep separate browser profiles for the two roles. Stop the server with Ctrl+C. Preserve the database and photo directory between runs. The app uses Hibernate schema updates and seeds Garden PG on startup.
+
+## Build and test from source
+
+From the repository root, run `mvn clean verify` on Java 21. The tests use in-memory H2. The executable JAR is `target/staypg-0.0.1-SNAPSHOT.jar`. With the same environment variables, start it using `java -jar .\target\staypg-0.0.1-SNAPSHOT.jar --server.port=8081`. The GitHub Actions Maven workflow runs the suite on pushes and pull requests.
+
+## Five-minute walkthrough
+
+As owner, open **My Properties > Add PG**, create Sunrise PG in BTM Layout, room 201 with two beds, INR 7500 rent and INR 4000 deposit. As resident, search BTM Layout with a 7500 budget and request 201-A. As owner, approve, check in, then mark the month's rent received. As resident, open My Rent and download the receipt. For transfers, maintenance, reviews, waitlists, settlement and CSV export, follow the detailed walkthroughs below.
+
 
 ## Launch from Eclipse
 
