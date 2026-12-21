@@ -38,6 +38,6 @@
 <form th:if="${owner}" method="post" enctype="multipart/form-data" th:action="@{/owner/pg/{id}/photos(id=${pg.id})}">
 <label>JPEG or PNG (5 MiB max) <input type="file" required name="photo" accept="image/png,image/jpeg"></label>
 <label>Caption <input name="caption" maxlength="255"></label><button>Upload photo</button></form>
-<section th:unless="${owner}"><form method="post" th:action="@{/resident/pg/{id}/save(id=${pg.id})}"><button>Save PG</button></form>
+<p th:if="${pg.paused}">Listing paused</p><form th:if="${!owner and (waiting or (!pg.paused and vacancies == 0))}" method="post" th:action="@{/resident/pg/{id}/waitlist(id=${pg.id})}"><button name="join" th:value="${!waiting}" th:text="${waiting ? 'Leave waitlist' : 'Join vacancy waitlist'}"></button></form><section th:if="${!owner and !pg.paused}"><form method="post" th:action="@{/resident/pg/{id}/save(id=${pg.id})}"><button>Save PG</button></form>
 <form method="post" th:action="@{/resident/pg/{id}/visit(id=${pg.id})}"><label>Visit time (India) <input type="datetime-local" name="slot" required></label><button>Request visit</button></form></section>
 <a th:href="${owner} ? @{/owner/properties} : @{/resident/search}">Back to properties</a></main></body></html>

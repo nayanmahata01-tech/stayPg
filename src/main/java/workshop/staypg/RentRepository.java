@@ -6,6 +6,8 @@ import java.util.List;
 import org.springframework.data.jpa.repository.*;
 
 interface RentRepository extends JpaRepository<RentPayment, Long> {
+    List<RentPayment> findByBookingBedRoomPgAndReceivedAtGreaterThanEqualAndReceivedAtLessThan(Pg pg,LocalDateTime start,LocalDateTime end);
+    List<RentPayment> findByBooking(Booking booking);
     boolean existsByBookingAndMonth(Booking booking, LocalDate month);
 
     String MONTHLY_ROWS = """

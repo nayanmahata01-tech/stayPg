@@ -17,6 +17,8 @@ public class Pg {
     public Integer getDeposit() { return deposit; }
     public long getTotal() { return (long) rent + deposit; }
 
+    Boolean paused;
+    public boolean getPaused() { return Boolean.TRUE.equals(paused); }
     String address;
     String landmark;
     @Column(length=2000) String description;

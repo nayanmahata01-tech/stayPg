@@ -11,7 +11,9 @@ class PropertyService {
     private final RoomRepository rooms;
     private final BedRepository beds;
 
-    PropertyService(PgRepository pgs, RoomRepository rooms, BedRepository beds) {
+    private final VacancyService events;
+    PropertyService(PgRepository pgs, RoomRepository rooms, BedRepository beds, VacancyService events) {
+        this.events=events;
         this.pgs = pgs;
         this.rooms = rooms;
         this.beds = beds;
@@ -47,8 +49,10 @@ class PropertyService {
     private void addBeds(Pg pg, ListingForm form) {
         String number = form.roomNumber().strip();
         Room room = rooms.save(new Room(number, pg));
-        for (int i = 1; i <= form.capacity(); i++)
-            beds.save(new Bed(number + "-" + suffix(i), room, Status.Available));
+        for (int i = 1; i <= form.capacity(); i++) {
+            var bed = beds.save(new Bed(number + "-" + suffix(i), room, Status.Available));
+            if (i == 1) events.available(bed);
+        }
     }
 
     private static String suffix(int index) {

@@ -17,7 +17,9 @@ class BookingService {
     private final BedRepository beds;
     private final BookingRepository bookings;
 
-    BookingService(BedRepository beds, BookingRepository bookings) {
+    private final VacancyService events;
+    BookingService(BedRepository beds, BookingRepository bookings, VacancyService events) {
+        this.events=events;
         this.beds = beds;
         this.bookings = bookings;
     }
@@ -32,6 +34,7 @@ class BookingService {
 
     void request(long id, String applicant, LocalDate date) {
         Bed bed = lock(id);
+        if (bed.room.pg.getPaused()) throw new BookingConflict("This listing is paused.");
         if (date.isBefore(LocalDate.now())) throw new BookingConflict("Choose today or a future move-in date.");
         if (bed.status != Status.Available || bed.room.pg.rent == null || bed.room.pg.deposit == null)
             throw new BookingConflict("This bed is no longer available for booking.");
@@ -78,6 +81,7 @@ class BookingService {
             throw new BookingConflict("Checkout requires an active stay on this bed.");
         stay.checkedOutAt = java.time.LocalDateTime.now();
         bed.status = Status.Available;
+        events.available(bed);
     }
 
     void decide(long bedId, long id, String owner, boolean approve) {
@@ -87,13 +91,15 @@ class BookingService {
         requirePending(booking);
         if (!approve) {
             booking.state = Declined;
+            events.decision(booking);
             return;
         }
         if (bed.status != Status.Available) throw new BookingConflict("Bed is no longer available.");
         if (booking.moveIn.isBefore(LocalDate.now())) throw new BookingConflict("Move-in date has passed. Decline this request.");
         booking.state = Approved;
+            events.decision(booking);
         bed.status = Status.Reserved;
         bookings.findByBedAndState(bed, Pending)
-                .forEach(other -> other.close("Bed reserved for another applicant."));
+                .forEach(other -> { other.close("Bed reserved for another applicant."); events.decision(other); });
     }
 }

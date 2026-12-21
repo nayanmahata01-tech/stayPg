@@ -34,7 +34,7 @@ class ReceiptController {
                 text.beginText(); text.setFont(face,22); text.newLineAtOffset(48,735); text.showText("StayPG rent receipt");
                 text.setFont(face,12); text.setLeading(23);
                 for(String line:List.of("Receipt "+reference,"Resident: "+stay.applicant,"Property: "+pg.label,
-                        "Room: "+stay.bed.room.label,"Bed: "+stay.bed.label,"Billing month: "+YearMonth.from(payment.month),
+                        "Room: "+(payment.receiptRoom==null?stay.bed.room.label:payment.receiptRoom),"Bed: "+(payment.receiptBed==null?stay.bed.label:payment.receiptBed),"Billing month: "+YearMonth.from(payment.month),
                         "Rent received: \u20b9"+payment.amount,"Received: "+payment.receivedAt.toString().replace('T',' '),
                         "Refundable deposit excluded.")) {
                     StringBuilder segment=new StringBuilder();

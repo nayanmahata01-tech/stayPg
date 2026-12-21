@@ -67,3 +67,11 @@ Set STAYPG_PHOTO_DIR in Eclipse to a persistent writable directory outside the r
 3. Request 101-C, approve and check in. Report maintenance as resident and publish a property notice as owner. Start work and resolve the ticket with a note.
 4. Mark rent received. Download the receipt from either Rent page. Compare the current and monthly figures in Owner overview.
 5. Check out. In My Bookings choose Write or edit review. Reopen the PG details to see its verified rating. Maintenance history and the receipt remain accessible after checkout.
+
+## Comparison, stay operations and external payments
+
+1. From resident search, browse the property directory to include full PGs. Save two or three PGs and compare them on Saved PGs. Join a full PG's vacancy waitlist on its details page. Notifications link to live availability, visits and bookings. Subscribers stay on the list until they leave; a notification does not reserve a bed.
+2. Owners can pause/resume a property on My Properties. Existing stays and pending approvals remain accessible. Paused listings cannot accept new bookings or visit requests.
+3. Open Stay details from Residents (owner) or My Bookings (resident). Save a move-in checklist version and acknowledge it from each account. Edits create another version. Preview and confirm an available same-property bed transfer; the booking keeps its agreed price. Residents can update or withdraw their departure date. Owners see notices under Stay accounts and statements. Checkout remains manual.
+4. In Deposit and utilities, record only money actually collected offline. Record a utility bill by category and billing month, then record payment when received. After checkout preview deductions, one line per item, e.g. `500 Cabinet repair`. Against INR 4000 actually collected the preview shows INR 3500 refunded. Confirm once the external refund is recorded. Residents can read their statement after checkout.
+5. On Stay accounts and statements choose a PG and transaction month to download CSV. Only received rent, paid utilities, deposit collections and refunds affect cash totals. Deductions reduce the refund; they are not a second cash receipt. All amounts are whole INR.

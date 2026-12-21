@@ -13,10 +13,19 @@ class RentPayment {
     @Column(nullable = false) int amount;
     @Column(nullable = false) LocalDateTime receivedAt;
 
+    String receiptBed;
+    String receiptRoom;
+    void snapshotBed() {
+        if(receiptBed==null) {
+            receiptRoom=booking.bed.room.label;
+            receiptBed=booking.bed.label;
+        }
+    }
     protected RentPayment() {}
 
     RentPayment(Booking booking, LocalDate month) {
         this.booking = booking;
+        snapshotBed();
         this.month = month;
         this.amount = booking.rent;
         this.receivedAt = LocalDateTime.now();

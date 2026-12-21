@@ -20,7 +20,11 @@ class DiscoveryController {
     private final ReviewRepository reviews;
     private final PhotoRepository photos;
     static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
-    DiscoveryController(PgRepository pgs, BedRepository beds, SavedPgRepository saved, VisitRepository visits, PhotoRepository photos,ReviewRepository reviews) {
+    private final VacancyService events;
+    private final WaitEntryRepository waitEntries;
+    DiscoveryController(PgRepository pgs, BedRepository beds, SavedPgRepository saved, VisitRepository visits, PhotoRepository photos,ReviewRepository reviews, VacancyService events, WaitEntryRepository waitEntries) {
+        this.waitEntries=waitEntries;
+        this.events=events;
         this.reviews=reviews;
         this.pgs=pgs; this.beds=beds; this.saved=saved; this.visits=visits; this.photos=photos;
     }
@@ -38,7 +42,12 @@ class DiscoveryController {
         model.addAttribute("rooms",rooms);
         return "pg-details";
     }
-    @GetMapping("/resident/pg/{id}") String view(@PathVariable long id, Model model) { return detail(pg(id),model,false); }
+    @GetMapping("/resident/pg/{id}") String view(@PathVariable long id, Principal who, Model model) {
+        var property=pg(id);
+        model.addAttribute("vacancies",beds.countByRoomPgAndStatus(property,Status.Available));
+        model.addAttribute("waiting",waitEntries.findByPgAndResident(property,who.getName()).isPresent());
+        return detail(property,model,false);
+    }
     @GetMapping("/owner/pg/{id}") String edit(@PathVariable long id, Principal who, Model model) {
         return detail(pgs.findByIdAndOwner(id,who.getName()).orElseThrow(()->new ResponseStatusException(NOT_FOUND)),model,true);
     }
@@ -65,6 +74,7 @@ class DiscoveryController {
     @PostMapping("/resident/pg/{id}/save")
     String save(@PathVariable long id, Principal who,@RequestParam(defaultValue="true") boolean keep) {
         var pg=pgs.lockPg(id).orElseThrow(()->new ResponseStatusException(NOT_FOUND));
+        if(keep && pg.getPaused()) throw new BookingConflict("This listing is paused.");
         var prior=saved.findByPgAndResident(pg,who.getName());
         if(!keep) prior.ifPresent(saved::delete);
         else if(prior.isEmpty()) {
@@ -81,6 +91,7 @@ class DiscoveryController {
     @PostMapping("/resident/pg/{id}/visit")
     String request(@PathVariable long id, Principal who,@RequestParam LocalDateTime slot) {
         var pg=pgs.lockPg(id).orElseThrow(()->new ResponseStatusException(NOT_FOUND));
+        if(pg.getPaused()) throw new BookingConflict("This listing is paused.");
         if(!slot.isAfter(LocalDateTime.now(INDIA))) throw new BookingConflict("Choose a future visit time in India.");
         if(visits.existsByPgAndResidentAndSlotAndStatusIn(pg,who.getName(),slot,List.of("Requested","Confirmed")))
             throw new BookingConflict("You already requested this slot.");
@@ -104,6 +115,7 @@ class DiscoveryController {
         var v=visits.lockVisit(id).orElseThrow(()->new ResponseStatusException(NOT_FOUND));
         if(!v.pg.owner.equals(who.getName())) throw new ResponseStatusException(NOT_FOUND);
         if(!v.status.equals("Requested") || !v.slot.isAfter(LocalDateTime.now(INDIA))) throw new BookingConflict("This visit is no longer pending.");
-        v.status=confirm?"Confirmed":"Declined"; return "redirect:/owner/visits";
+        v.status=confirm?"Confirmed":"Declined";
+        events.message(v.resident,"visit-"+v.id,v.pg.label+" visit "+v.status,"/resident/visits"); return "redirect:/owner/visits";
     }
 }

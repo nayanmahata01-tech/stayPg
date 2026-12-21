@@ -12,7 +12,9 @@ public class BoardService {
     private final BookingRepository bookings;
     private final BedRepository beds;
 
-    BoardService(PgRepository pgs, BedRepository beds, BookingRepository bookings) {
+    private final VacancyService events;
+    BoardService(PgRepository pgs, BedRepository beds, BookingRepository bookings, VacancyService events) {
+        this.events=events;
         this.bookings = bookings;
         this.pgs = pgs;
         this.beds = beds;
@@ -38,9 +40,11 @@ public class BoardService {
             throw new BookingConflict("This bed has a checked-in resident.");
         if (status != Status.Reserved && bookings.existsByBedAndStateAndCheckedInAtIsNull(bed, Booking.State.Approved))
             throw new BookingConflict("An approved booking reserves this bed.");
+        boolean released = bed.status != Status.Available && status == Status.Available;
         bed.status = status;
+        if (released) events.available(bed);
         if (status != Status.Available)
             bookings.findByBedAndState(bed, Booking.State.Pending)
-                    .forEach(request -> request.close("Bed is no longer available."));
+                    .forEach(request -> { request.close("Bed is no longer available."); events.decision(request); });
     }
 }

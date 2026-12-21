@@ -44,6 +44,29 @@ class DiscoveryTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    void comparisonWaitlistDecisionsAndPause() throws Exception {
+        var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        var owner=user("owner").roles("OWNER"); var resident=user("student").roles("RESIDENT");
+        var garden=pgs.findByOwnerAndLabel("owner","Garden PG").orElseThrow();
+        var empty=new Pg("Full PG","owner","Bengaluru"); empty.rent=7400; empty.deposit=4000; pgs.save(empty);
+        for(var pg:java.util.List.of(garden,empty))
+            mvc.perform(post("/resident/pg/"+pg.id+"/save").with(resident).with(csrf())).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/resident/compare").with(resident).param("ids",garden.id.toString(),empty.id.toString()))
+                .andExpect(content().string(containsString("11400")));
+        String path="/resident/pg/"+empty.id+"/waitlist";
+        for(int i=0;i<2;i++) mvc.perform(post(path).with(resident).with(csrf()).param("join","true")).andExpect(status().is3xxRedirection());
+        context.getBean(PropertyService.class).addRoom("owner",empty.id,new ListingForm(null,null,"301",1,null,null));
+        mvc.perform(get("/notifications").with(resident)).andExpect(content().string(containsString("301-A is available")));
+        assertEquals(1,context.getBean(InboxItemRepository.class).countByRecipientAndSeenFalse("student"));
+        mvc.perform(post("/owner/pg/"+empty.id+"/publication").with(owner).with(csrf()).param("paused","true")).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/resident/directory").with(resident)).andExpect(content().string(not(containsString("Full PG"))));
+        var bed=beds.findByRoomPgOrderByRoomLabelAscLabelAsc(empty).getFirst();
+        mvc.perform(post("/resident/beds/"+bed.id+"/request").with(resident).with(csrf()).param("moveIn",java.time.LocalDate.now().toString())).andExpect(status().isConflict());
+        mvc.perform(get("/resident/saved").with(resident)).andExpect(content().string(containsString("Paused")));
+    }
+
+    @Test
     void detailsFiltersGallerySavedAndVisit() throws Exception {
         var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         var owner=user("owner").roles("OWNER"); var resident=user("resident").roles("RESIDENT");

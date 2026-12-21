@@ -1,0 +1,12 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stay details | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head><body><main class="container py-4"><h1>Stay details</h1><h2 th:text="|${stay.applicant} / ${stay.bed.room.pg.label} / ${stay.bed.label}|"></h2><a th:href="@{/stays/{id}/account(id=${stay.id})}">Deposit and utilities</a><h3>Move-in checklist</h3>
+<article th:each="v,stat : ${versions}"><p th:text="|Version ${v.id} &middot; ${v.recordedAt} &middot; Keys received: ${v.keysReceived} &middot; Furniture: ${v.furniture}|"></p>
+<p th:text="|Meter: ${v.meter ?: '-'} &middot; Notes: ${v.notes}|"></p><p th:text="|Owner acknowledgement: ${v.ownerAck ?: 'Pending'} / Resident acknowledgement: ${v.residentAck ?: 'Pending'}|"></p>
+<form th:if="${stat.first and stay.checkedOutAt == null}" method="post" th:action="@{/stays/{id}/ack/{v}(id=${stay.id},v=${v.id})}"><button>Acknowledge this version</button></form></article>
+<form th:if="${stay.checkedOutAt == null}" method="post" th:action="@{/stays/{id}/checklist(id=${stay.id})}">
+<label><input type="checkbox" name="keys">Keys received</label><label>Furniture condition <input required maxlength="255" name="furniture"></label>
+<label>Meter reading (optional) <input type="number" min="0" name="meter"></label><label>Notes <input maxlength="255" name="notes"></label><button>Save new version</button></form>
+<h3>Planned departure</h3><p th:text="${stay.plannedDeparture ?: 'No notice'}"></p><section th:if="${!owner and stay.checkedOutAt == null}">
+<form method="post" th:action="@{/resident/stays/{id}/departure(id=${stay.id})}"><label>Departure date <input type="date" required name="date" th:value="${stay.plannedDeparture}"></label><button>Save notice</button></form>
+<form th:if="${stay.plannedDeparture}" method="post" th:action="@{/resident/stays/{id}/departure(id=${stay.id})}"><button>Withdraw notice</button></form></section>
+<h3>Room transfers</h3><p th:each="m : ${moves}" th:text="|${m.movedAt}: ${m.sourceBed.label} to ${m.targetBed.label}|"></p>
+<form th:if="${owner and stay.checkedOutAt == null and !targets.empty}" th:action="@{/owner/stays/{id}/transfer(id=${stay.id})}"><label>Available bed <select name="target"><option th:each="b : ${targets}" th:text="${b.label}" th:value="${b.id}"></option></select></label><button>Preview transfer</button></form><p><a th:href="@{/}">Home</a></p></main></body></html>

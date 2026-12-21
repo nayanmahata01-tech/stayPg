@@ -13,6 +13,8 @@ public class Booking {
     int rent;
     int deposit;
     @Enumerated(EnumType.STRING) State state;
+    java.time.LocalDate plannedDeparture;
+    public java.time.LocalDate getPlannedDeparture() { return plannedDeparture; }
     String reason;
     java.time.LocalDateTime checkedInAt;
     public java.time.LocalDateTime getCheckedInAt() { return checkedInAt; }
