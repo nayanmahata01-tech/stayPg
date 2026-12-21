@@ -1,0 +1,43 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Property details | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head><body><main class="container py-4"><h1>Property details</h1><h2 th:text="${pg.label}"></h2><p th:text="${pg.locality}"></p>
+<p th:if="${pg.address}" th:text="|Address: ${pg.address}|"></p>
+<p th:if="${pg.landmark}" th:text="|Landmark: ${pg.landmark}|"></p>
+<p th:if="${pg.description}" th:text="|Description: ${pg.description}|"></p>
+<p th:if="${pg.houseRules}" th:text="|House rules: ${pg.houseRules}|"></p>
+<p th:text="|Monthly rent &#8377;${pg.rent}, refundable deposit &#8377;${pg.deposit}, move-in total &#8377;${pg.total}|"></p>
+<span th:if="${pg.wifi}">Wi-Fi </span>
+<span th:if="${pg.meals}">Meals </span>
+<span th:if="${pg.laundry}">Laundry </span>
+<span th:if="${pg.parking}">Parking </span>
+<section th:each="room : ${rooms}"><h3 th:text="|Room ${room.key} - ${room.value.size()} sharing|"></h3><p th:each="b : ${room.value}" th:text="|${b.label}: ${b.status}|"></p></section>
+<form th:if="${owner}" method="post" th:action="@{/owner/pg/{id}/details(id=${pg.id})}">
+<label>Locality <input required maxlength="255" name="locality" th:value="${pg.locality}"></label>
+<label>Monthly rent per bed (INR) <input required type="number" min="1" name="rent" th:value="${pg.rent}"></label>
+<label>Refundable deposit per bed (INR) <input required type="number" min="0" name="deposit" th:value="${pg.deposit}"></label>
+<label class="d-block">Address <textarea name="address" maxlength="255" th:text="${pg.address}"></textarea></label>
+<label class="d-block">Landmark <textarea name="landmark" maxlength="255" th:text="${pg.landmark}"></textarea></label>
+<label class="d-block">Description <textarea name="description" maxlength="2000" th:text="${pg.description}"></textarea></label>
+<label class="d-block">House rules <textarea name="houseRules" maxlength="2000" th:text="${pg.houseRules}"></textarea></label>
+<label><input name="wifi" type="checkbox" th:checked="${pg.wifi}">Wi-Fi</label>
+<label><input name="meals" type="checkbox" th:checked="${pg.meals}">Meals</label>
+<label><input name="laundry" type="checkbox" th:checked="${pg.laundry}">Laundry</label>
+<label><input name="parking" type="checkbox" th:checked="${pg.parking}">Parking</label>
+<button>Save details</button></form>
+<h2>Verified-stay reviews</h2><p th:if="${reviews.empty}">No reviews yet.</p>
+<p th:unless="${reviews.empty}" th:text="|${#numbers.formatDecimal(average,1,1)} / 5 from ${reviews.size()} ${reviews.size() == 1 ? 'review' : 'reviews'}|"></p>
+<p th:each="r : ${reviews}" th:text="|${r.stars} / 5 &middot; ${r.comment}|"></p>
+<h2>Gallery</h2><p th:if="${photos.empty}">No photos yet.</p>
+<figure th:each="photo,iter : ${photos}"><img class="img-fluid" th:src="@{/photos/{id}(id=${photo.id})}" th:alt="${photo.caption}">
+<figcaption th:text="|${iter.first ? 'Cover: ' : ''}${photo.caption}|"></figcaption>
+<form th:if="${owner}" method="post" th:action="@{/owner/pg/{id}/photos/{p}(id=${pg.id},p=${photo.id})}">
+<label>Caption <input name="caption" maxlength="255" th:value="${photo.caption}"></label>
+<button name="action" value="Caption">Update caption</button>
+<button name="action" value="Cover">Make cover</button>
+<button name="action" value="Earlier">Move earlier</button>
+<button name="action" value="Later">Move later</button>
+<button name="action" value="Remove">Remove</button></form></figure>
+<form th:if="${owner}" method="post" enctype="multipart/form-data" th:action="@{/owner/pg/{id}/photos(id=${pg.id})}">
+<label>JPEG or PNG (5 MiB max) <input type="file" required name="photo" accept="image/png,image/jpeg"></label>
+<label>Caption <input name="caption" maxlength="255"></label><button>Upload photo</button></form>
+<section th:unless="${owner}"><form method="post" th:action="@{/resident/pg/{id}/save(id=${pg.id})}"><button>Save PG</button></form>
+<form method="post" th:action="@{/resident/pg/{id}/visit(id=${pg.id})}"><label>Visit time (India) <input type="datetime-local" name="slot" required></label><button>Request visit</button></form></section>
+<a th:href="${owner} ? @{/owner/properties} : @{/resident/search}">Back to properties</a></main></body></html>

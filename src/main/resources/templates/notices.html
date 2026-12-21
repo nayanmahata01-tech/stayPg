@@ -1,0 +1,5 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Notice board | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head><body><main class="container py-4"><h1>Notice board</h1><form th:if="${owner}" method="post" th:action="@{/owner/notices}">
+<label>Property <select required name="pg"><option th:each="p : ${properties}" th:value="${p.id}" th:text="${p.label}"></option></select></label>
+<label>Notice <textarea required maxlength="2000" name="message"></textarea></label><button>Publish notice</button></form>
+<p th:if="${notices.empty}">No notices.</p><article th:each="n : ${notices}"><h2 th:text="${n.pg.label}"></h2><p th:text="${n.message}"></p>
+<span th:unless="${n.active}">Expired</span><form th:if="${owner and n.active}" method="post" th:action="@{/owner/notices/{id}/expire(id=${n.id})}"><button>Expire notice</button></form></article><a th:href="@{/}">Home</a></main></body></html>

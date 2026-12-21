@@ -1,0 +1,11 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Owner overview | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head><body><main class="container py-4"><h1>Owner overview</h1><form method="get"><label>Property <select name="pg"><option value="">All properties</option>
+<option th:each="p : ${properties}" th:value="${p.id}" th:text="${p.label}" th:selected="${p.id == selected}"></option></select></label>
+<label>Billing month <input type="month" required name="month" th:value="${month}"></label><button>Show overview</button></form>
+<h2>Current occupancy</h2><details th:each="g : ${groups}"><summary th:text="|${g.key}: ${g.value.size()}|"></summary>
+<p th:each="b : ${g.value}" th:text="|${b.room.pg.label} / ${b.room.label} / ${b.label}|"></p><a th:href="@{/owner/beds}">Bed board</a></details>
+<details><summary th:text="|Pending booking requests: ${pending.size()}|"></summary><p th:each="b : ${pending}" th:text="|${b.applicant} / ${b.bed.label}|"></p><a th:href="@{/owner/bookings}">Manage bookings</a></details>
+<details><summary th:text="|Upcoming confirmed visits: ${upcoming.size()}|"></summary><p th:each="b : ${upcoming}" th:text="|${b.resident} / ${b.slot}|"></p><a th:href="@{/owner/visits}">Manage visits</a></details>
+<details><summary th:text="|Open maintenance requests: ${open.size()}|"></summary><p th:each="b : ${open}" th:text="|${b.title} / ${b.status}|"></p><a th:href="@{/owner/maintenance}">Manage maintenance</a></details>
+<h2 th:text="|Rent for ${month}|"></h2><p th:text="|Received &#8377;${received} &middot; Due &#8377;${due}|"></p>
+<p th:each="r : ${rows}" th:text="|${r.stay.applicant} / ${r.stay.bed.room.pg.label} / &#8377;${r.amount()} / ${r.receivedAt == null ? 'Due' : 'Paid'}|"></p>
+<a th:href="@{/owner/rent(month=${month})}">Manage rent</a> &middot; <a th:href="@{/owner/beds}">Bed board</a></main></body></html>

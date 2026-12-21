@@ -44,6 +44,20 @@ class PropertyListingTest {
     }
 
     @Test
+    void signupStoresEncodedPasswordAndRejectsDuplicate() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        var postSignup = post("/signup").with(csrf()).param("username","newowner")
+                .param("password","test-password").param("role","OWNER");
+        mvc.perform(postSignup).andExpect(redirectedUrl("/login?registered"));
+        mvc.perform(postSignup).andExpect(model().attributeExists("nameError"));
+        mvc.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders
+                .formLogin().user("newowner").password("test-password"))
+                .andExpect(org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated().withRoles("OWNER"));
+        var account = context.getBean(AccountRepository.class).findByUsername("newowner").orElseThrow();
+        org.junit.jupiter.api.Assertions.assertTrue(account.passwordHash.startsWith("$2"));
+    }
+
+    @Test
     void propertyRoutesEnforceRoleAndOwnership() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         var other = user("other").roles("OWNER");

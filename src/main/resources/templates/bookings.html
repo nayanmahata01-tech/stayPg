@@ -10,6 +10,7 @@
 <p th:text="|${r.applicant} &middot; ${r.moveIn} &middot; ${r.statusLabel}|"></p>
 <p th:if="${r.checkedInAt != null}" th:text="|Check-in date: ${#temporals.format(r.checkedInAt, 'yyyy-MM-dd HH:mm:ss')}|"></p>
 <p th:if="${r.checkedInAt != null}" th:text="|Checkout date: ${r.checkedOutAt == null ? '—' : #temporals.format(r.checkedOutAt, 'yyyy-MM-dd HH:mm:ss')}|"></p>
+<a th:if="${!owner and r.checkedOutAt != null}" th:href="@{/resident/bookings/{id}/review(id=${r.id})}">Write or edit review</a>
 <p th:text="|Agreed monthly rent &#8377;${r.rent}, refundable deposit &#8377;${r.deposit}|"></p>
 <p th:if="${r.reason}" th:text="${r.reason}"></p>
 <form th:if="${owner}" method="post" th:action="@{/owner/beds/{bed}/bookings/{id}(bed=${r.bed.id},id=${r.id})}">

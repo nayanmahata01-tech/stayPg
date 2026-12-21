@@ -30,12 +30,15 @@ class BookingController {
     }
 
     @GetMapping("/resident/search")
-    String search(@RequestParam(defaultValue = "") String locality, @RequestParam(required = false) Integer maxRent, Model model) {
+    String search(@RequestParam(defaultValue = "") String locality, @RequestParam(required = false) Integer maxRent,
+                  @RequestParam(required=false) Long sharing, @RequestParam(defaultValue="false") boolean wifi,
+                  @RequestParam(defaultValue="false") boolean meals, @RequestParam(defaultValue="false") boolean laundry,
+                  @RequestParam(defaultValue="false") boolean parking, Model model) {
         model.addAttribute("locality", locality);
         model.addAttribute("maxRent", maxRent);
         model.addAttribute("today", LocalDate.now());
-        model.addAttribute("beds", beds.findByStatusAndRoomPgLocalityContainingIgnoreCaseAndRoomPgRentLessThanEqual(
-                Status.Available, locality.strip(), maxRent == null ? Integer.MAX_VALUE : maxRent));
+        model.addAttribute("beds", beds.search(
+                Status.Available, locality.strip(), maxRent == null ? Integer.MAX_VALUE : maxRent, sharing, wifi, meals, laundry, parking));
         return "search";
     }
 

@@ -1,0 +1,5 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create account | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head><body><main class="container py-4"><h1>Create account</h1><form method="post" th:action="@{/signup}">
+<label>Username <input required name="username" th:value="${username}"></label><p th:text="${nameError}"></p>
+<label>Password <input required type="password" name="password"></label><p th:text="${passwordError}"></p>
+<label>Account type <select name="role"><option value="RESIDENT">Resident</option><option value="OWNER" th:selected="${role == 'OWNER'}">Owner</option></select></label>
+<button>Create account</button></form><a th:href="@{/login}">Sign in</a></main></body></html>

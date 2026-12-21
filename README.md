@@ -55,3 +55,15 @@ Check in a resident, then open Rent from the owner bed board. Select the occupie
 
 Launch the same application configuration. Sign in as owner and select My Properties > Add PG. Enter Sunrise PG, BTM Layout, room 201, sharing capacity 2, monthly rent 7500 and refundable deposit 4000. Save and select View bed board to see 201-A and 201-B available. Use Add room on the property card to create another room at the same prices.
 Sign in as resident, search BTM Layout with a maximum rent of 7500, and request 201-A. Verify the INR 11500 move-in total. As owner approve the request; 201-B should still be Available. Continue with the check-in, rent and checkout demos above.
+
+## Discovery, stay support and reviews
+
+Open Create account from Sign in. Choose Owner or Resident. Existing demo logins are seeded into the account table with encoded passwords.
+
+Set STAYPG_PHOTO_DIR in Eclipse to a persistent writable directory outside the repository. The default is .staypg/photos under the user home. Back up this directory with MySQL. Upload JPEG or PNG, up to ten per PG, 5 MiB and 12 megapixels each. The first image is the cover. For PDF receipts set STAYPG_RECEIPT_FONT to a readable TrueType font supporting the rupee symbol. The Windows default is C:/Windows/Fonts/NotoSans-Regular.ttf.
+
+1. As owner, open My Properties and Edit details and photos for Garden PG. Enter house rules, select Wi-Fi and upload a cover photo.
+2. As resident, filter for Indiranagar, INR 8000, sharing capacity 3 and Wi-Fi. Open Property details, save the PG and request a future India-time visit. Confirm it under Property visits.
+3. Request 101-C, approve and check in. Report maintenance as resident and publish a property notice as owner. Start work and resolve the ticket with a note.
+4. Mark rent received. Download the receipt from either Rent page. Compare the current and monthly figures in Owner overview.
+5. Check out. In My Bookings choose Write or edit review. Reopen the PG details to see its verified rating. Maintenance history and the receipt remain accessible after checkout.

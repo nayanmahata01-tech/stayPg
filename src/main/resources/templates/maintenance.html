@@ -1,0 +1,11 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Maintenance | StayPG</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"></head><body><main class="container py-4"><h1>Maintenance</h1><section th:unless="${owner}"><form th:each="b : ${activeStays}" method="post" th:action="@{/resident/maintenance}">
+<h2 th:text="|${b.bed.room.pg.label} / ${b.bed.label}|"></h2><input type="hidden" name="stay" th:value="${b.id}">
+<label>Category <input required maxlength="100" name="category"></label><label>Title <input required maxlength="255" name="title"></label>
+<label>Description <textarea required maxlength="2000" name="description"></textarea></label><button>Report issue</button></form></section>
+<p th:if="${tickets.empty}">No maintenance requests.</p><article th:each="t : ${tickets}">
+<h2 th:text="${t.title}"></h2><p th:text="|${t.stay.bed.room.pg.label} / ${t.stay.bed.label} / ${t.stay.applicant} / ${t.category} / ${t.status}|"></p>
+<p th:text="${t.description}"></p><p th:text="${t.resolution}"></p>
+<form th:if="${owner and t.status != 'Resolved'}" method="post" th:action="@{/owner/maintenance/{id}(id=${t.id})}">
+<button th:if="${t.status == 'Open'}" name="target" value="In progress">Start work</button>
+<label th:if="${t.status == 'In progress'}">Resolution note <textarea name="note" required maxlength="2000"></textarea></label>
+<button th:if="${t.status == 'In progress'}" name="target" value="Resolved">Resolve</button></form></article><a th:href="@{/}">Home</a></main></body></html>

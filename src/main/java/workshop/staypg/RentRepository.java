@@ -9,7 +9,7 @@ interface RentRepository extends JpaRepository<RentPayment, Long> {
     boolean existsByBookingAndMonth(Booking booking, LocalDate month);
 
     String MONTHLY_ROWS = """
-            select new workshop.staypg.RentRow(b, p.amount, p.receivedAt)
+            select new workshop.staypg.RentRow(b, p.amount, p.receivedAt, p.id)
             from Booking b left join RentPayment p on p.booking = b and p.month = :month
             where b.checkedInAt < :end and (b.checkedOutAt is null or b.checkedOutAt > :start)
             """;

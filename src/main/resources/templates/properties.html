@@ -5,7 +5,7 @@
 <body><main class="container py-4"><h1>My Properties</h1>
 <a class="btn btn-primary" th:href="@{/owner/properties/new}">Add PG</a>
 <article class="card p-3 my-3" th:each="pg : ${properties}" th:id="|pg-${pg.id}|">
-<h2 th:text="${pg.label}"></h2><p th:text="${pg.locality}"></p>
+<a th:href="@{/owner/pg/{id}(id=${pg.id})}">Edit details and photos</a><h2 th:text="${pg.label}"></h2><p th:text="${pg.locality}"></p>
 <p th:text="|Monthly rent per bed &#8377;${pg.rent} &middot; Refundable deposit per bed &#8377;${pg.deposit}|"></p>
 <a th:href="@{/owner/properties/{id}/rooms(id=${pg.id})}">Add room</a>
 <a th:href="|@{/owner/beds}#pg-${pg.id}|">View bed board</a></article>

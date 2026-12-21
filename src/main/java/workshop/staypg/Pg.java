@@ -17,6 +17,19 @@ public class Pg {
     public Integer getDeposit() { return deposit; }
     public long getTotal() { return (long) rent + deposit; }
 
+    String address;
+    String landmark;
+    @Column(length=2000) String description;
+    @Column(length=2000) String houseRules;
+    Boolean wifi, meals, laundry, parking;
+    public String getAddress() { return address; }
+    public String getLandmark() { return landmark; }
+    public String getDescription() { return description; }
+    public String getHouseRules() { return houseRules; }
+    public boolean getWifi() { return Boolean.TRUE.equals(wifi); }
+    public boolean getMeals() { return Boolean.TRUE.equals(meals); }
+    public boolean getLaundry() { return Boolean.TRUE.equals(laundry); }
+    public boolean getParking() { return Boolean.TRUE.equals(parking); }
     protected Pg() {}
 
     Pg(String label, String owner, String city) {

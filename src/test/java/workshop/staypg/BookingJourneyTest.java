@@ -93,6 +93,10 @@ class BookingJourneyTest {
         mvc.perform(post(create).with(second).with(csrf()).param("moveIn", today)).andExpect(status().is3xxRedirection());
         var a = bookings.findByApplicantOrderByIdDesc("resident").getFirst();
         var b = bookings.findByApplicantOrderByIdDesc("resident2").getFirst();
+        for (long incomplete : new long[]{initial.id, a.id}) {
+            mvc.perform(post("/resident/bookings/"+incomplete+"/review").with(first).with(csrf()).param("stars","4"))
+                    .andExpect(status().isConflict());
+        }
         String checkIn = ownerPath + a.id + "/check-in";
         mvc.perform(post(checkIn).with(owner).with(csrf())).andExpect(status().isConflict());
         assertEquals(8000, a.rent);
@@ -119,6 +123,27 @@ class BookingJourneyTest {
         mvc.perform(get("/owner/residents").with(foreign)).andExpect(content().string(not(containsString("101-C"))));
         mvc.perform(get("/resident/bookings").with(first)).andExpect(content().string(containsString("Checked in")));
         mvc.perform(get("/resident/search").with(first)).andExpect(content().string(not(containsString("101-C"))));
+        mvc.perform(post("/resident/maintenance").with(first).with(csrf()).param("stay",a.id.toString())
+                .param("category","Plumbing").param("title","Tap repair").param("description","Dripping tap")).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/owner/pg/"+a.bed.room.pg.id+"/details").with(owner).with(csrf())
+                .param("address","Main Road").param("landmark","").param("description","").param("houseRules","")
+                .param("rent","8400").param("deposit","5500")).andExpect(status().is3xxRedirection());
+        assertEquals(8000,bookings.findById(a.id).orElseThrow().rent);
+        assertEquals(5000,bookings.findById(a.id).orElseThrow().deposit);
+        var ticket=context.getBean(TicketRepository.class).findAll().getFirst();
+        mvc.perform(post("/owner/maintenance/"+ticket.id).with(foreign).with(csrf()).param("target","In progress")).andExpect(status().isNotFound());
+        mvc.perform(post("/owner/maintenance/"+ticket.id).with(owner).with(csrf()).param("target","In progress")).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/owner/maintenance/"+ticket.id).with(owner).with(csrf()).param("target","Resolved").param("note","Repaired")).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/owner/notices").with(owner).with(csrf()).param("pg",a.bed.room.pg.id.toString()).param("message","Water timing")).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/resident/notices").with(first)).andExpect(content().string(containsString("Water timing")));
+        mvc.perform(get("/resident/notices").with(second)).andExpect(content().string(not(containsString("Water timing"))));
+        rent.receive("owner",a.id,java.time.YearMonth.now());
+        var receipt=context.getBean(RentRepository.class).findAll().getFirst();
+        mvc.perform(get("/receipts/"+receipt.id).with(foreign)).andExpect(status().isNotFound());
+        String review="/resident/bookings/"+a.id+"/review";
+        mvc.perform(post(review).with(first).with(csrf()).param("stars","5")).andExpect(status().isConflict());
+        mvc.perform(get("/owner/overview").with(owner)).andExpect(content().string(containsString("8000")));
+        mvc.perform(get("/owner/overview").with(foreign).param("pg",a.bed.room.pg.id.toString())).andExpect(status().isNotFound());
         String checkout = ownerPath + a.id + "/check-out";
         mvc.perform(get("/owner/residents").with(owner)).andExpect(content().string(containsString(checkout)));
         mvc.perform(post(checkout).with(foreign).with(csrf())).andExpect(status().isNotFound());
@@ -141,6 +166,20 @@ class BookingJourneyTest {
         mvc.perform(post(ownerPath + next.id + "/check-in").with(owner).with(csrf())).andExpect(redirectedUrl("/owner/beds"));
         mvc.perform(post(checkout).with(owner).with(csrf())).andExpect(redirectedUrl("/owner/residents"));
         assertEquals(Status.Occupied, beds.findById(bed).orElseThrow().status);
+        mvc.perform(get("/resident/notices").with(first)).andExpect(content().string(not(containsString("Water timing"))));
+        mvc.perform(get("/resident/maintenance").with(first)).andExpect(content().string(containsString("Repaired")));
+        mvc.perform(get("/resident/maintenance").with(second)).andExpect(content().string(not(containsString("Tap repair"))));
+        var pdf=mvc.perform(get("/receipts/"+receipt.id).with(first)).andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        try(var doc=org.apache.pdfbox.Loader.loadPDF(pdf)) {
+            String text=new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
+            org.junit.jupiter.api.Assertions.assertTrue(text.contains("\u20b98000"));
+        }
+        mvc.perform(get("/receipts/"+receipt.id).with(second)).andExpect(status().isNotFound());
+        mvc.perform(post(review).with(second).with(csrf()).param("stars","5")).andExpect(status().isNotFound());
+        mvc.perform(post(review).with(first).with(csrf()).param("stars","4")).andExpect(status().is3xxRedirection());
+        mvc.perform(post(review).with(first).with(csrf()).param("stars","5").param("comment","Quiet room")).andExpect(status().is3xxRedirection());
+        assertEquals(1,context.getBean(ReviewRepository.class).count());
+        mvc.perform(get("/resident/pg/"+a.bed.room.pg.id).with(first)).andExpect(content().string(containsString("5.0 / 5 from 1 review")));
         assertEquals(departure, bookings.findById(a.id).orElseThrow().checkedOutAt);
         mvc.perform(get("/owner/residents").with(owner)).andExpect(content().string(containsString("resident2 / Bed 101-C")));
     }

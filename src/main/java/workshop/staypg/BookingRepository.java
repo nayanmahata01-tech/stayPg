@@ -11,6 +11,9 @@ interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByBedRoomPgOwnerAndStateAndCheckedInAtIsNullOrderByMoveIn(String owner, Booking.State state);
     List<Booking> findByBedRoomPgOwnerAndCheckedInAtIsNotNullAndCheckedOutAtIsNullOrderByBedRoomPgLabelAscBedRoomLabelAscBedLabelAsc(String owner);
     boolean existsByBedAndCheckedInAtIsNotNullAndCheckedOutAtIsNull(Bed bed);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select b from Booking b where b.id=:id and b.applicant=:resident")
+    java.util.Optional<Booking> lockResidentBooking(long id,String resident);
     List<Booking> findByApplicantOrderByIdDesc(String applicant);
     List<Booking> findByBedRoomPgOwnerAndStateOrderById(String owner, Booking.State state);
     List<Booking> findByBedAndState(Bed bed, Booking.State state);
